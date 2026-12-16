@@ -1,0 +1,16 @@
+{
+  "name": "scratch PPO with and without the Gymnasium reset-step transition",
+  "frozen_before": "any training or scoring of the corrected arm",
+  "chosen_by": "the coding agent that found the defect, on 17 December 2026, after seeing the historical scratch PPO rows in evidence/neural.json and a count of 60 reset-step transitions in 5120 under a fixed action",
+  "defect": "SyncVectorEnv under gymnasium 1.2.2 resets on the step after an episode ends, ignores that action and returns reward 0; agents/ppo.py trained on those rows",
+  "arms": {"historical": {"drop_reset_steps": false}, "corrected": {"drop_reset_steps": true}},
+  "seeds": [0, 1, 2, 3, 4],
+  "steps": 5120,
+  "environment": "Slicer defaults (bomb_ratio 0.2, speed 1.0), 4 environments, rollout 128",
+  "evaluation": {"episodes": 30, "evaluation_seed": "1000 + training seed"},
+  "metrics": ["mean_score", "mean_bomb_hits", "mean_return"],
+  "analysis": "per-seed paired difference corrected minus historical; analysis.aggregate.mean_ci over the five differences",
+  "reading_rule": "a metric differs only if the 95% interval of the paired difference excludes zero; otherwise no measurable difference at five seeds",
+  "integrity_rule": "the historical arm must reproduce the scratch_ppo eval rows of evidence/neural.json exactly; if it does not, the run is reported as failing that rule",
+  "runs": "one scored run; no setting is changed after it"
+}
