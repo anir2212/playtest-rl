@@ -3,6 +3,8 @@ import numpy as np
 import torch
 from agents.dqn import ReplayBuffer, QNetwork, double_dqn_target
 from agents.ppo import gae_advantages, ActorCritic
+from agents import ppo
+from agents.ppo_reset_fix import train
 
 
 def test_replay_copies_and_samples():
@@ -29,3 +31,28 @@ def test_gae_stops_at_done_and_actor_shapes():
     assert a[:, 0].tolist() == [1.0, 2.0]
     policy, value = ActorCritic()(torch.zeros(2, 6))
     assert policy.probs.shape == (2, 4) and value.shape == (2,)
+
+
+def test_ppo_can_leave_reset_steps_out_of_the_update(monkeypatch):
+    seen = []
+    forward = ActorCritic.forward
+
+    def record(self, obs):
+        if torch.is_grad_enabled():
+            seen.append(len(obs))
+        return forward(self, obs)
+
+    monkeypatch.setattr(ActorCritic, "forward", record)
+    # One rollout of 128 steps in 4 environments crosses the 80-step horizon once each.
+    train(0, steps=512, drop_reset_steps=True)
+    assert sum(seen) == 4 * (512 - 4)
+    seen.clear()
+    train(0, steps=512, drop_reset_steps=False)
+    assert sum(seen) == 4 * 512
+
+
+def test_reset_fix_module_matches_the_frozen_trainer_when_keeping_every_row():
+    kept, _ = train(1, steps=512, drop_reset_steps=False)
+    frozen, _ = ppo.train(1, steps=512)
+    for name, value in frozen.state_dict().items():
+        assert torch.equal(value, kept.state_dict()[name]), name

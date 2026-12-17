@@ -431,3 +431,17 @@ By test layout size the lead agent scored 0.8809 (size 6), 0.8938 (size 7) and 0
 ## Open work
 
 Checkpoint curves and held-out Slicer evaluation for both the scratch agents and the SB3 references, a fifth coin defect, a separate reward-fault challenge, a reward-aware oracle regression check, a matched-budget follow-up, a seven-seed new-setting check and held-out GridQuest layouts for an agent whose observation can transfer are measured above. Still open: independently designed Slicer settings, layout generators and defect samples, including a challenge for the reward-aware oracle that its author did not design and held-out layouts from a generator this project did not write; a bug hunt that uses the new egocentric view; an external-engine oracle, learned curiosity refinement, graphical pygame GIFs and an engine integration. The Python project remains headless; a separate browser-only port of clean GridQuest can be tried from the portfolio site. No game-engine deployment was made.
+
+## Scratch PPO trained on reset-only rows, 17 December 2026
+
+The vector environment used by `agents/ppo.py` (Gymnasium 1.2.2 `SyncVectorEnv`) resets on the step after an episode ends, ignores that action and returns reward 0. The scratch PPO trainer put those rows into its update (about one row in 81; 60 of 5,120 under a fixed action). Every scratch PPO number above was produced with them. `agents/ppo_reset_fix.py` is the same trainer without them. `agents/ppo.py` is unchanged because frozen protocols check its hash.
+
+Protocol `evidence/ppo_autoreset_protocol.json` was committed alone first (`9b563ca`). Five seeds, 5,120 steps, 30 evaluation episodes per seed; corrected minus historical, paired by seed:
+
+| Metric | Historical | Corrected | Difference [95% interval] |
+|---|---|---|---|
+| Fruit per episode | 1.800 | 1.513 | −0.287 [−0.753, 0.080] |
+| Bomb hits | 0.387 | 0.300 | −0.087 [−0.400, 0.233] |
+| Return | 0.863 | 0.652 | −0.211 [−0.556, 0.134] |
+
+No metric differs under the frozen rule. The historical arm reproduced the saved rows in `evidence/neural.json` exactly. This is five seeds at one small budget: it does not show the defect is harmless elsewhere, and it does not show the correction helps. The first scored run used the correction as an option inside `agents/ppo.py` (`3234756`, where 16 frozen-input guard tests failed); after moving it to its own module, a rerun produced a byte-identical results file.
