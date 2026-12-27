@@ -107,3 +107,26 @@ def test_curve_figure_requires_protocol_evidence(tmp_path):
     path.write_text(json.dumps({**data, "matches_protocol": False}))
     with pytest.raises(ValueError):
         curve_figure(path, tmp_path / "other.png")
+
+
+def test_sb3_curve_figure_reads_committed_evidence_and_checks_grids(tmp_path):
+    from analysis.figures import ROOT, sb3_curve_figure
+    scratch, sb3 = ROOT / "evidence/learning_curve_20480.json", ROOT / "evidence/sb3_reference_20480.json"
+    output = tmp_path / "sb3.png"
+    sb3_curve_figure(scratch, sb3, output)
+    assert output.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    data = json.loads(sb3.read_text())
+    data["curve"]["summary"]["sb3_dqn"]["curve"].pop()
+    shifted = tmp_path / "shifted.json"
+    shifted.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="checkpoint steps"):
+        sb3_curve_figure(scratch, shifted, tmp_path / "bad.png")
+    data = json.loads(sb3.read_text())
+    data["curve"]["threshold"] = 4.0
+    shifted.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="thresholds"):
+        sb3_curve_figure(scratch, shifted, tmp_path / "bad.png")
+    data["protocol"] = "other"
+    shifted.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="slicer-sb3-reference-v1"):
+        sb3_curve_figure(scratch, shifted, tmp_path / "bad.png")

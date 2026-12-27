@@ -5,7 +5,7 @@ DIFFICULTY_WORKERS ?= 4
 SB3_WORKERS ?= 4
 FRESH_TRANSFER_WORKERS ?= 4
 LAYOUT_TRANSFER_WORKERS ?= 8
-.PHONY: test q neural playtest ablations curve curve-figure unseen-protocol unseen difficulty-protocol difficulty difficulty-figure bomb-dqn-longer bomb-matched-longer fresh-transfer sb3-protocol sb3 defect-protocol defect reward-challenge reward-oracle gridquest-transfer figures all
+.PHONY: test q neural playtest ablations curve curve-figure sb3-curve-figure unseen-protocol unseen difficulty-protocol difficulty difficulty-figure bomb-dqn-longer bomb-matched-longer fresh-transfer sb3-protocol sb3 defect-protocol defect reward-challenge reward-oracle gridquest-transfer figures all
 all: q neural playtest ablations figures
 test:
 	$(PYTHON) -m pytest -q
@@ -21,6 +21,8 @@ curve:
 	$(PYTHON) -m experiments.run --suite curve --seeds 5
 curve-figure:
 	$(PYTHON) -m analysis.figures --curve evidence/learning_curve_20480.json
+sb3-curve-figure:
+	$(PYTHON) -m analysis.figures --sb3-curve evidence/sb3_reference_20480.json
 unseen-protocol:
 	$(PYTHON) -m playtest.unseen --write-protocol
 unseen:
