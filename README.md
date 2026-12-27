@@ -30,6 +30,8 @@ make all
 
 `make all` runs the Q-learning, neural, playtest, ablation, and figure pipelines. [Results](RESULTS.md) reports the seeded outcomes and what each metric means.
 
+The `Tests` GitHub workflow installs CPU-only PyTorch and `requirements.txt` under Python 3.12 and runs `make test` on every pull request and push to `main`. It runs no experiment or figure target.
+
 A separate [10,240-step neural run](evidence/neural_10240.json) doubles the earlier interaction budget for the same four agent families and five seed numbers. It starts fresh models and retains every seed row. The DQN endpoints improved in this small game, but exploration schedules also scale with the chosen budget, so these two runs do not form a checkpoint learning curve. The exact scores and intervals are in [Results](RESULTS.md).
 
 `make curve` trains one Double DQN and one PPO model per seed for 20,480 steps and evaluates the same evolving model every 1,024 steps; `make curve-figure` draws [the curve](figures/learning_curve.png) from the committed [evidence](evidence/learning_curve_20480.json). Its 5,120-step checkpoints reproduce the original endpoint run exactly. `make sb3-curve-figure` overlays the 23 October SB3 reference curves on it ([figure](figures/sb3_reference_curve.png)), drawn from committed evidence only.
